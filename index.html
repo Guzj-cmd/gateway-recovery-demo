@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享网关与服务恢复 · 实验录屏</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(18px,4vw,64px);max-width:1600px;background:#faf9f5;color:#1c1d2b;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header,footer,.label,.info,nav a{display:flex;align-items:center;gap:14px}
+header,footer,.label,.info{justify-content:space-between}
+header{padding-bottom:24px;border-bottom:2px solid;margin-bottom:30px}
+h1,h2{margin:0;line-height:1.3}h1{font-size:clamp(23px,3vw,48px);letter-spacing:-.04em}
+svg{width:clamp(54px,9vw,140px)}
+small,b,i{font:600 14px ui-monospace,Consolas,monospace;letter-spacing:.04em}
+small{color:#6140c6;display:block;margin-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,27vw,388px);gap:3vw}
+section{min-width:0}
+video{width:100%;aspect-ratio:16/9;display:block;background:#161520;border-radius:10px;outline:1px solid #2018421c}
+.info{padding:20px 0;flex-wrap:wrap}
+h2{font-size:clamp(18px,1.6vw,28px)}
+#get{display:inline-block;border:1px solid #c8c4d2;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600}
+#get:hover{background:#eae6fa}
+a{color:inherit;text-decoration:none}
+.label{padding:0 10px 14px;font-weight:700}
+aside{display:flex;flex-flow:column;min-height:0}
+nav{flex:1 1 0;height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#cdc7da transparent}
+nav a{font-size:15px;padding:13px 10px;border-top:1px solid #dedce1}
+nav a:hover{color:#562abd}
+nav a[aria-current]{background:#5d3ac9;color:white;border-radius:6px;border-color:transparent}
+nav a[aria-current]:after{content:"▶";font-size:11px;margin-left:auto;color:#ffe166}
+b{color:#726c82}a[aria-current] b{color:#ffe166}
+footer{border-top:1px solid #dedce1;padding-top:18px;font-size:14px}
+footer a:hover{text-decoration:underline}
+footer a:not([href]){opacity:.38}
+#error{color:#9f3417}
+@media(max-width:900px){main{display:block}aside{margin-top:32px}nav{flex:auto;height:auto}header{margin-bottom:18px;padding-bottom:16px}.info{gap:10px}small{font-size:12px}}
+</style>
+<header>
+<div><small>NETWORK LAB　 /　 实验录屏</small><h1>共享网关与服务恢复</h1></div>
+<svg viewBox="0 0 130 60" aria-hidden="true"><path d="M10 9H26C46 9 39 30 60 30H120M10 51H26C46 51 39 30 60 30" fill="none" stroke="#5d3ac9" stroke-width="5"/><g fill="#5d3ac9"><circle cx="10" cy="9" r="8"/><circle cx="10" cy="51" r="8"/><rect x="57" y="12" width="28" height="36" rx="6"/></g><circle cx="119" cy="30" r="9" fill="#ffbc20"/></svg>
+</header>
+<main>
+<section>
+<video id="player" controls playsinline preload="metadata" aria-labelledby="title"></video>
+<p id="error" hidden role="status">录屏暂时无法播放，请尝试下载原片后观看。</p>
+<div class="info"><h2 id="title" aria-live="polite"></h2><a id="get" download>下载原片　↓</a></div>
+<footer><a id="prev">← 上一段</a><i id="pos"></i><a id="next">下一段 →</a></footer>
+</section>
+<aside><div class="label">录屏目录<b>16 段</b></div><nav aria-label="实验录屏"></nav></aside>
+</main>
+<script>
+const names=['环境配置与单业务请求突增','双业务迁入','三业务并发','四种调度策略','容量下降与重试','高峰后流量回落','服务时间分布','客户端连接规模','转发器退出','后端逐台接入','缩容与连接保持','迁入流量的准入对照','时限与预留的拆分对照','高峰回落与恢复','重试合并与容量恢复','缩容与会话延续']
+const q=s=>document.querySelector(s),list=q('nav'),player=q('#player'),id=i=>'C'+String(i+1).padStart(2,'0')
+const links=names.map((name,i)=>{
+ const a=document.createElement('a')
+ a.href='#'+id(i)
+ a.innerHTML='<b>'+id(i)+'</b>'+name
+ list.append(a)
+ return a
+})
+function select(){
+ const i=Math.max(0,links.findIndex(a=>a.hash===location.hash.toUpperCase()))
+ links.forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))
+ const a=links[i]
+ if(list.scrollHeight>list.clientHeight)list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2+a.offsetHeight/2
+ q('#title').textContent='实验 '+(i+1)+'　'+names[i]
+ q('#pos').textContent=id(i).slice(1)+' / 16'
+ q('#error').hidden=true
+ player.src=q('#get').href='clips/'+id(i)+'.mp4'
+ q('#get').download=id(i)+'-'+names[i]+'.mp4'
+ for(const [s,j] of [['#prev',i-1],['#next',i+1]])links[j]?q(s).href=links[j].hash:q(s).removeAttribute('href')
+}
+player.onerror=()=>q('#error').hidden=false
+list.onclick=e=>{if(e.target.closest('a')&&matchMedia('(max-width:900px)').matches)player.scrollIntoView({block:'start'})}
+addEventListener('hashchange',select)
+select()
+</script>
+</html>
